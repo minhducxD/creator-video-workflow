@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How much is the kite? · Word search</title>
+<style>
+  * { box-sizing: border-box }
+  :root { color: #142f40; background: #e0eeea; font: 100%/1.4 system-ui, sans-serif }
+  body { margin: 0 auto; max-width: 34rem; padding: clamp(.6rem, 3vw, 1.2rem) }
+  main { background: #fffdf6; border: 1px solid #a9c5be; border-radius: 1rem; overflow: hidden;
+    box-shadow: 0 10px 40px #142f4010 }
+  header { position: relative; padding: 1.2rem 30% 1.15rem 1.25rem; background: #c0e8ee }
+  svg { position: absolute; top: 0; right: 1%; width: 31%; height: 100% }
+  h1 { font: bold clamp(1.9rem, 8.5vw, 3rem)/1 Georgia, serif; letter-spacing: -.035em;
+    max-width: 6.4em; margin: .4rem 0 0; text-wrap: balance }
+  .label { font: bold .76rem/1.3 ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase }
+  section { padding: 0 1.25rem 1.1rem }
+  ol { counter-reset: note; list-style: none; padding: 0; margin: .45rem 0 0 }
+  li { display: flex; gap: .7rem; align-items: center; min-height: 3.35rem; padding: .5rem 0;
+    border-bottom: 1px dashed #abc0bd; font-size: clamp(1rem, 4.8vw, 1.27rem) }
+  li::before { counter-increment: note; content: "0" counter(note); font: bold .8rem ui-monospace, monospace;
+    color: #466577; padding: .28rem; border: 1px solid #b7c7c4; border-radius: .3rem }
+  li.closed { color: #59686f; font-size: .95rem; font-style: italic }
+  mark { background: #ffe591; color: inherit; font-weight: bold; padding: 0 .07em }
+  #result { display: block; margin: .85rem 0 .7rem; font-weight: 750; font-size: 1.15rem; color: #075b51 }
+  .controls, footer { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap }
+  button { cursor: pointer; font: inherit; font-weight: 650; font-size: .975rem; min-height: 2.85rem;
+    color: inherit; background: transparent; border: 1px solid #87a19f; border-radius: .6rem; padding: .55rem .72rem }
+  button:not(:disabled):hover { box-shadow: inset 0 0 0 2px currentColor }
+  button:disabled { opacity: .52; cursor: default }
+  #step { flex: 1; color: #fff; background: #075b51; border-color: #075b51 }
+  #reset { border: none; text-decoration: underline; text-underline-offset: .2rem }
+  :focus-visible { outline: 3px solid #b63e19; outline-offset: 3px }
+  .screen { color: #fffdf6; background: #142f40; padding: .95rem 1rem 1.05rem; text-align: center }
+  .track { height: .22rem; background: #496273; margin: 0 0 .75rem; border-radius: 1rem; overflow: hidden }
+  #progress { height: 100%; background: #ffe591; width: 0 }
+  #caption { margin: 0; min-height: 2.8em; align-content: center; white-space: pre-line; font-weight: 550 }
+  footer { margin: .8rem .35rem; justify-content: space-between; font-size: .9rem; color: #315262 }
+  a { color: inherit; text-underline-offset: .18rem }
+  @media (max-width: 400px) {
+    section { padding: 0 .8rem .85rem }
+    header { padding: .95rem 30% .95rem .85rem }
+    li { min-height: 3rem; gap: .5rem }
+    .controls { gap: .32rem }
+    button { padding: .5rem .45rem; font-size: .9rem }
+    .screen { padding: .8rem .5rem }
+  }
+</style>
+<main>
+  <header>
+    <div class="label">Fictional shop notes</div>
+    <h1>How much is the kite?</h1>
+    <svg viewBox="0 0 132 146" aria-hidden="true">
+      <g fill="none" stroke="#184052" stroke-width="2.2" stroke-linejoin="round">
+        <path d="M71 84C27 127 9 66 4 102S96 107 45 155" stroke-dasharray="4 3"/>
+        <path d="M31 99l-4-9-4 7-5-1 3 9 7-4zM55 127l7-7 5 6 8-3-4 12-8-4-3 5z" fill="#ff8061"/>
+        <path d="M91 10l30 44-50 39-24-62z" fill="#ffe591"/>
+        <path d="M91 10L81 42 47 31zM81 42l40 12-50 39z" fill="#f7704e"/>
+        <path d="M32 47l-19-6m15 19-14-2m102 31 12 8" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </header>
+  <section aria-label="Word search">
+    <ol aria-label="Notes in order">
+      <li></li><li></li><li></li>
+    </ol>
+    <output id="result"></output>
+    <div class="controls">
+      <button id="step">Search “kite”</button>
+      <button id="play">Play 30s</button>
+      <button id="reset">Reset</button>
+    </div>
+  </section>
+  <div class="screen">
+    <div class="track"><div id="progress"></div></div>
+    <p id="caption"></p>
+    <noscript>Enable JavaScript for the demo or read the steps in the example README.</noscript>
+  </div>
+</main>
+<footer><span>Silent preview · Opening A</span><a href="../../studio/index.html">Rehearse in Studio</a></footer>
+<script>
+  // The source material. Everything needed for the demonstration lives in this file.
+  const notes = [
+    "The kite is on shelf 4.",
+    "The pinwheel costs $3.",
+    "The kite costs $8."
+  ];
+  const word = /\bkite\b/i;
+  const price = /^The kite costs (\$\d+)\.$/i;
+  const rows = document.querySelectorAll("li");
+  const byId = id => document.getElementById(id);
+  const step = byId("step"), play = byId("play"), caption = byId("caption");
+  const actions = ["Search “kite”", "Read note 2", "Read note 3", "Hide note 3", "Restore note 3"];
+  const hints = [
+    "Step through the notes or play the captioned lesson.",
+    "The word matches. Does the note give a price?",
+    "Check which toy the price belongs to.",
+    "Try hiding the note that supports this price.",
+    "The shelf is still here. Can we give a price?"
+  ];
+  let stage = 0;
+
+  function show(index, line = hints[index]) {
+    stage = index;
+    // Index 4 removes the last note from both the screen and the search.
+    const visible = notes.slice(0, [1, 1, 2, 3, 2][index]);
+    rows.forEach((row, i) => {
+      const text = visible[i];
+      row.classList.toggle("closed", !text);
+      row.textContent = text || (index === 4 ? "Hidden" : "Unopened");
+      const hit = text && index && text.match(word);
+      if (hit) {
+        const mark = document.createElement("mark");
+        mark.textContent = hit[0];
+        const line = document.createElement("span");
+        line.append(text.slice(0, hit.index), mark, text.slice(hit.index + hit[0].length));
+        row.replaceChildren(line);
+      }
+    });
+    const matches = visible.filter(text => word.test(text));
+    const evidence = matches.find(text => price.test(text));
+    const amount = evidence && evidence.match(price)[1];
+    const shelf = matches[0]?.match(/\bshelf \d+\b/i)?.[0];
+    const result = index === 0 ? "Search word · kite"
+      : amount ? "Kite price · " + amount
+      : index >= 3 || !shelf ? "Price unknown"
+      : "First match · " + shelf;
+    byId("result").textContent = result;
+    step.textContent = actions[index];
+    caption.textContent = index === 3 && !amount && line === hints[index]
+      ? "None of the notes gives a price for this kite."
+      : line;
+  }
+
+  // Cue starts in seconds, visible stage, then the text from captions.srt.
+  const cues = [
+    [0, 0, "How much is the kite?"],
+    [2.50, 0, "I'll search these three shop notes\nfor the word kite."],
+    [6.80, 1, "Here's the first match."],
+    [8.55, 1, "The kite is on shelf four."],
+    [11.10, 1, "Four tells me where to look."],
+    [13.70, 2, "And three dollars?\nThat's the pinwheel."],
+    [16.65, 3, "The last note says\nthe kite costs eight dollars."],
+    [20.95, 4, "Without that note,\nwe know where it is."],
+    [25, 4, "We still don't know\nwhat it costs."]
+  ];
+  let elapsed = 0, start = 0, frame = null, lastCue = null;
+  function stop(paused = false) {
+    cancelAnimationFrame(frame);
+    frame = null;
+    step.disabled = false;
+    play.textContent = paused ? "Resume" : "Play 30s";
+    if (!paused) {
+      elapsed = 0;
+      lastCue = null;
+    }
+  }
+  function tick() {
+    elapsed = Math.min(30, (performance.now() - start) / 1000);
+    byId("progress").style.width = elapsed / 30 * 100 + "%";
+    const cue = cues.filter(item => item[0] <= elapsed).pop();
+    if (lastCue !== cue) {
+      show(cue[1], cue[2]);
+      lastCue = cue;
+    }
+    if (elapsed === 30) stop();
+    else frame = requestAnimationFrame(tick);
+  }
+  play.onclick = () => {
+    if (frame !== null) return stop(true);
+    play.textContent = "Pause";
+    step.disabled = true;
+    start = performance.now() - elapsed * 1000;
+    tick();
+  };
+  function manual(index) {
+    stop();
+    byId("progress").style.width = "0%";
+    show(index);
+  }
+  step.onclick = () => manual(stage === 4 ? 3 : stage + 1);
+  byId("reset").onclick = () => manual(0);
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden && frame !== null) stop(true);
+  });
+  show(0);
+</script>
+</html>

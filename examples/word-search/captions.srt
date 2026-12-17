@@ -1,0 +1,40 @@
+1
+00:00:00,000 --> 00:00:02,500
+How much is the kite?
+
+2
+00:00:02,500 --> 00:00:06,800
+I'll search these three shop notes
+for the word kite.
+
+3
+00:00:06,800 --> 00:00:08,550
+Here's the first match.
+
+4
+00:00:08,550 --> 00:00:11,100
+The kite is on shelf four.
+
+5
+00:00:11,100 --> 00:00:13,700
+Four tells me where to look.
+
+6
+00:00:13,700 --> 00:00:16,650
+And three dollars?
+That's the pinwheel.
+
+7
+00:00:16,650 --> 00:00:20,950
+The last note says
+the kite costs eight dollars.
+
+8
+00:00:20,950 --> 00:00:25,000
+Without that note,
+we know where it is.
+
+9
+00:00:25,000 --> 00:00:30,000
+We still don't know
+what it costs.

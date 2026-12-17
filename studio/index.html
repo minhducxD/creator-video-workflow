@@ -1,0 +1,496 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; media-src blob:; img-src data:; form-action 'none'; base-uri 'none'">
+<title>Creator Studio</title>
+<style>
+:root {
+  --ink:#192f2c; --muted:#52645f; --green:#086451; --paper:#fbfaf6; --line:#d7dcd3;
+  --wash:#edf3ea; --sun:#efac43; --serif:Georgia,"Times New Roman",serif;
+  color:var(--ink); background:var(--paper); font:16px/1.48 system-ui,sans-serif;
+}
+* {box-sizing:border-box; min-width:0}
+body,h1,h2,p,figure {margin:0}
+[hidden] {display:none!important}
+button,input,textarea {font:inherit; color:inherit}
+button,.file {
+  display:inline-flex; align-items:center; justify-content:center; gap:.55em;
+  font-size:.92rem; line-height:1.2; font-weight:650; padding:0 1.05rem;
+  min-height:44px; border:1px solid #b9c8bc; border-radius:9px; cursor:pointer; background:white;
+}
+button:hover,.file:hover {background:var(--wash)}
+button:disabled {opacity:.5; cursor:default}
+:focus-visible,.file:focus-within {outline:3px solid #ab5821; outline-offset:3px}
+.solid,.file {background:var(--ink); border-color:var(--ink); color:white}
+.solid:hover,.file:hover {background:var(--green)}
+.plain,nav button {border-color:transparent; background:transparent}
+.wrap {width:min(1110px,92%); margin:auto}
+header {border-bottom:1px solid var(--line)}
+.bar,.row,nav,.logo,.cluster,.choice label,footer {display:flex; align-items:center}
+.bar,.row,footer {justify-content:space-between; gap:1rem}
+.bar {min-height:84px}
+.logo {gap:10px; font-weight:750; letter-spacing:-.04em; font-size:1.22rem}
+.cluster {gap:10px; flex-wrap:wrap}
+nav {gap:4px}
+nav button {padding:0 15px; color:var(--muted)}
+nav [aria-current] {background:#e4eee5; color:var(--green)}
+nav b {font-size:.73rem; font-variant-numeric:tabular-nums; font-weight:600; opacity:.85}
+h1 {font:400 clamp(2.4rem,5vw,4.2rem)/1.06 var(--serif); letter-spacing:-.055em}
+h2 {font-size:1.18rem; letter-spacing:-.025em}
+.intro {margin:2.7rem 0 1.8rem}
+.intro p {margin-top:.72rem; font-size:1.04rem; color:var(--muted)}
+.grid {display:grid; grid-template-columns:1.23fr 1fr; gap:clamp(20px,3vw,48px); align-items:start}
+.stack {display:grid; gap:16px}
+.card,.choice,.panel {border-radius:17px; border:1px solid var(--line); background:white; padding:22px}
+.choice {padding:0; overflow:hidden; border-color:#cbd2c8}
+.choice:has(:checked) {border-color:var(--green); box-shadow:inset 0 0 0 1px var(--green)}
+.choice label {padding:15px 20px 7px; gap:10px; cursor:pointer; font-size:.94rem; font-weight:650}
+.choice label > span:first-child {
+  border-radius:7px; background:var(--wash); display:grid; place-items:center; width:30px; height:30px;
+}
+.choice:has(:checked) label > span:first-child {color:white; background:var(--green)}
+input[type=radio],input[type=checkbox] {accent-color:var(--green); width:20px; height:20px; flex:none; margin:0}
+.choice label > input {margin-left:auto}
+textarea {
+  display:block; resize:vertical; background:white; border:1px solid #bdcbbf; width:100%;
+  padding:10px 12px; border-radius:8px; min-height:3em; line-height:1.45;
+}
+.choice textarea {
+  margin:3px 12px 12px; width:calc(100% - 24px); border:1px solid transparent;
+  font:400 clamp(1.35rem,2.3vw,1.9rem)/1.25 var(--serif); letter-spacing:-.025em; padding:5px 8px;
+}
+.choice textarea:hover {background:#f6f8f4}
+textarea::placeholder {color:#697672}
+.sub,small,footer {font-size:.87rem; color:var(--muted)}
+.panel {background:var(--wash); padding:0; overflow:hidden; border-color:#d6e2d3}
+.board {background:#c9e7e4; position:relative; display:flex; align-items:center; min-height:133px; overflow:hidden}
+.board svg {width:100%; height:100%; position:absolute; inset:0}
+.slip {position:relative; margin:18px 0 18px 6%; padding:12px 16px; background:#fffdf6; border-radius:6px;
+  transform:rotate(-3deg); box-shadow:1px 4px 0 #254a3826; font:1.1rem/1.45 var(--serif)}
+.slip b {display:block; font-family:system-ui,sans-serif; font-size:.85rem; margin-bottom:5px}
+.sheet {padding:20px 24px 24px}
+.field {display:block; font-size:.88rem; font-weight:650}
+.field textarea {margin-top:6px; font-size:1rem; font-weight:400}
+.next {margin-top:6px}
+.next span {max-width:55%}
+.next button {background:var(--green); border:0; padding:0 22px; min-height:48px}
+.next button:hover {background:var(--ink)}
+.next button {flex:none; white-space:nowrap}
+.copy {overflow-wrap:anywhere; white-space:pre-wrap}
+.quote {font:1.38rem/1.3 var(--serif); margin-top:4px}
+.cue {padding:clamp(20px,4vw,44px); color:white; background:var(--ink); border-radius:18px}
+.cue p {font:clamp(1.8rem,3vw,2.8rem)/1.25 var(--serif); margin:2rem 0}
+.cue button {background:var(--sun); color:var(--ink); border-color:var(--sun)}
+.cue button:hover {background:#ffd184}
+.cue .secondary {color:white; background:transparent; border-color:#98afa5}
+.cue .secondary:hover {background:var(--green)}
+#clock {font-size:1.5rem; font-variant-numeric:tabular-nums}
+#results {font-variant-numeric:tabular-nums; display:grid; gap:6px}
+#results div {border-top:1px solid var(--line); padding-top:8px; display:flex; justify-content:space-between}
+video {display:block; background:#12231f; width:100%; max-height:60vh; border-radius:12px}
+.preview {display:grid; min-height:258px; border-radius:16px; place-items:center; background:var(--ink); color:white; text-align:center}
+.preview svg {color:var(--sun); display:block; margin:0 auto 12px}
+.file {position:relative}
+.file input {position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%)}
+.tick {display:flex; gap:12px; cursor:pointer; align-items:start}
+.tick input {margin-top:2px}
+.warn {color:#953b12; font-weight:600}
+footer {margin-top:2.3rem!important; padding:19px 0 32px; border-top:1px solid var(--line); flex-wrap:wrap}
+footer span:first-child {display:flex; align-items:center; gap:.5em}
+@media (max-width:920px) {
+  .bar {flex-wrap:wrap; padding:12px 0; gap:8px}
+  nav {order:3; width:100%; justify-content:center}
+  nav button {flex:auto}
+  .grid {grid-template-columns:1fr 1fr}
+}
+@media (max-width:730px) {
+  .grid {grid-template-columns:1fr; gap:20px}
+  .wrap {max-width:550px}
+  .intro {margin:1.55rem 0 1.25rem}
+  .intro p {font-size:.96rem}
+  .logo {font-size:1.1rem; gap:7px}
+  .logo svg {width:28px}
+  .bar {gap:6px}
+  .bar button {padding:0 10px; font-size:.86rem}
+  .bar .cluster {gap:1px}
+  nav button {gap:.35em}
+  .card,.sheet {padding:18px}
+  .stack {gap:12px}
+  .choice textarea {min-height:0; margin-bottom:9px}
+  #plan .grid {display:flex; flex-direction:column; align-items:stretch}
+  #plan .options {display:contents}
+  #plan .panel {order:1}
+  #plan .next {order:2}
+  .next button {padding:0 14px}
+  .next span {font-size:.82rem}
+  footer {margin-top:1.5rem!important; gap:6px}
+}
+@media (max-width:420px) {
+  .bar .plain {position:absolute; right:4%; top:116px; padding:0 5px; color:var(--green)}
+  .bar nav button {padding:0 4px}
+  nav b {display:none}
+  .intro {margin-top:3.7rem}
+  .slip {font-size:1rem; padding:10px; margin-left:4%}
+  .slip b {font-size:.78rem}
+  .next {flex-wrap:wrap}
+  .next span {max-width:100%}
+  .next button {width:100%}
+}
+@media (max-width:360px) {
+  .slip {font-size:.92rem; padding:8px}
+  .slip b {font-size:.73rem}
+  #shot {min-height:6em}
+  .sheet .row {gap:5px; flex-wrap:wrap}
+}
+</style>
+</head>
+<body spellcheck="false">
+<header>
+  <div class="wrap bar">
+    <div class="logo">
+      <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+        <rect x="2" y="11" width="32" height="23" rx="6" fill="#086451"/>
+        <path d="M1 7 31 1l1 6-30 6Z" fill="#efac43"/><path d="m14 17 10 5-10 6Z" fill="white"/>
+      </svg>
+      Creator Studio
+    </div>
+    <nav aria-label="Workspace">
+      <button data-view="plan" aria-current="page"><b>01</b> Openings</button>
+      <button data-view="read"><b>02</b> Rehearse</button>
+      <button data-view="review"><b>03</b> Review cut</button>
+    </nav>
+    <div class="cluster">
+      <button id="reset" class="plain">New draft</button>
+      <button id="save" class="solid">
+        <svg width="17" height="17" viewBox="0 0 20 20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M10 2v10M6 8l4 4 4-4M3 13v4h14v-4"/></svg>
+        Save notes
+      </button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="plan">
+    <div class="intro">
+      <h1 tabindex="-1">Compare openings</h1>
+      <p>Read both lines over the same first shot. Which one sets up the ending?</p>
+    </div>
+    <div class="grid">
+      <div class="stack options">
+        <div class="choice">
+          <label><span>A</span><span id="labelA">Ask a question</span><input type="radio" name="pick" value="A" aria-label="Use opening A" checked></label>
+          <textarea id="A" aria-label="Opening A" rows="2" placeholder="Write your first line…">How much is the kite?</textarea>
+        </div>
+        <div class="choice">
+          <label><span>B</span><span id="labelB">Point out a surprise</span><input type="radio" name="pick" value="B" aria-label="Use opening B"></label>
+          <textarea id="B" aria-label="Opening B" rows="2" placeholder="Try another angle…">I asked for a price. I got a shelf.</textarea>
+        </div>
+        <div class="row next">
+          <span class="sub" id="choice" aria-live="polite">Only A goes into the script and saved notes.</span>
+          <button class="solid" id="forward">Rehearse A <span aria-hidden="true">→</span></button>
+        </div>
+      </div>
+      <aside class="panel">
+        <figure class="board" id="sample" aria-label="Fictional example showing a kite and a shop note">
+          <svg viewBox="0 0 470 138" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+            <circle cx="238" cy="33" r="19" fill="#fff3b0"/>
+            <path d="M-50 112Q90 46 212 104T540 67V180H-50Z" fill="#94c1a2"/>
+            <path d="M0 130Q58 101 125 120T280 118Q420 69 480 100V180H0Z" fill="#59967d"/>
+            <path d="M315 108q-16 12-43 14m6-79h37m-11-8h22m89 31h25m-6 10h28" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+            <path d="M392 84C360 122 347 69 331 96S275 152 239 106" fill="none" stroke="#143e35" stroke-width="1.8"/>
+            <g transform="translate(378 47) rotate(-22)">
+              <path d="m0-34 33 30L0 41-33-4Z" fill="#f46b39"/>
+              <path d="m0-34 33 30H0V41L-33-4H0Z" fill="#ffcd60"/>
+              <path d="m0-34 33 30L0 41-33-4ZM0-34v75M-33-4h66" fill="none" stroke="#153e32" stroke-width="1.6"/>
+            </g>
+            <path d="m354 82 11 17-14-1 15-13ZM309 104l12 16-14-1 16-14Z" fill="#ffcb55" stroke="#153e32" stroke-width="1"/>
+          </svg>
+          <div class="slip"><b>How much is the kite?</b>The kite is on shelf 4.</div>
+        </figure>
+        <div class="sheet stack">
+          <div class="row"><h2>Shared proof</h2><small id="example">Kite search · Example</small></div>
+          <label class="field">First shot
+            <textarea id="shot" rows="2" placeholder="What can the viewer see?">Show the price question beside the note that says the kite is on shelf 4.</textarea>
+          </label>
+          <label class="field">Last line
+            <textarea id="end" rows="3" placeholder="How will you answer the question?">Without that note, we know where it is. We still don't know what it costs.</textarea>
+          </label>
+        </div>
+      </aside>
+    </div>
+  </section>
+  <section id="read" hidden>
+    <div class="intro">
+      <h1 tabindex="-1">Rehearse</h1>
+      <p>Read aloud and advance after each beat. The timer uses your button presses. It never records audio.</p>
+    </div>
+    <div class="grid">
+      <div class="stack">
+        <div class="cue">
+          <div class="row"><span id="counter"></span><span id="clock">00:00.0</span></div>
+          <p class="copy" id="line" aria-live="polite"></p>
+          <div class="cluster">
+            <button id="advance">Start read</button>
+            <button class="secondary" id="pause" hidden>Pause</button>
+            <button class="secondary" id="stop" hidden>Discard read</button>
+          </div>
+        </div>
+        <div id="results" aria-live="polite"></div>
+        <button id="reviewNext">Review cut →</button>
+      </div>
+      <div class="card stack">
+        <div class="row"><h2>Script</h2><button id="edit">Edit opening &amp; ending</button></div>
+        <div><small id="picked"></small><p class="quote copy" id="first"></p></div>
+        <label class="field">Middle beats
+          <textarea id="body" rows="9" placeholder="Leave a blank line between beats.">I'll search these three shop notes for the word kite.
+
+Here's the first match. The kite is on shelf four.
+
+Four tells me where to look. And three dollars? That's the pinwheel.
+
+The last note says the kite costs eight dollars.</textarea>
+        </label>
+        <div><small>Last line</small><p class="quote copy" id="last"></p></div>
+        <p class="sub">Leave a blank line between beats. Changing the spoken words or starting another read clears the previous timings.</p>
+      </div>
+    </div>
+  </section>
+  <section id="review" hidden>
+    <div class="intro">
+      <h1 tabindex="-1">Review cut</h1>
+      <p>Watch a local file. Mark the moment where something needs to change.</p>
+    </div>
+    <div class="grid">
+      <div class="stack">
+        <div id="empty" class="preview">
+          <div>
+            <svg width="54" height="54" viewBox="0 0 54 54" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <rect x="3" y="9" width="48" height="36" rx="6"/><path d="m23 19 12 8-12 8Z"/>
+            </svg>
+            Your video stays on this device.
+          </div>
+        </div>
+        <video id="video" controls playsinline preload="metadata" hidden></video>
+        <div class="cluster">
+          <label class="file">Choose video<input type="file" accept="video/*" id="videoFile"></label>
+          <button id="mark" disabled>Mark time</button>
+          <button id="remove" hidden>Remove video</button>
+        </div>
+        <p id="error" role="alert" class="warn" hidden></p>
+        <p class="sub">Use a video your browser can play. Saved notes exclude the file and its name. Check any names you type yourself before sharing.</p>
+      </div>
+      <div class="card stack">
+        <h2>Playback checks</h2>
+        <label class="tick"><input type="checkbox">I can follow the opening on mute.</label>
+        <label class="tick"><input type="checkbox">I can hear every word on a phone.</label>
+        <label class="tick"><input type="checkbox">The ending answers the opening.</label>
+        <label class="field">Review notes
+          <textarea id="notes" rows="7" placeholder="What would you fix on the next pass?"></textarea>
+        </label>
+        <p class="sub">Mark time pauses playback and adds a timestamp here.</p>
+      </div>
+    </div>
+  </section>
+  <noscript>Enable JavaScript in your browser to use rehearsal, video review and downloads.</noscript>
+</main>
+<footer class="wrap">
+  <span><svg width="15" height="17" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="8" width="12" height="9" rx="2"/><path d="M5 8V5a3 3 0 0 1 6 0v3"/></svg> Private to this tab</span>
+  <span id="status" role="status">No autosave. Save notes before reloading or closing.</span>
+</footer>
+<script>
+// This page uses in-memory state only. The selected opener is the sole source for the script.
+const el = id => document.getElementById(id);
+document.querySelectorAll('textarea').forEach(field => field.autocomplete = 'off');
+const nav = [...document.querySelectorAll('nav button')];
+const checks = [...document.querySelectorAll('.tick input')];
+const picks = [...document.querySelectorAll('[name=pick]')];
+const selected = () => picks.find(input => input.checked).value;
+const text = id => el(id).value.trim();
+const script = () => [text(selected()), text('body'), text('end')].filter(Boolean).join('\n\n');
+const beats = () => script().split(/\n\s*\n/).filter(Boolean);
+const video = el('video');
+let demo = true, mediaURL = '', priorScript = script();
+
+function show(view) {
+  if (view !== 'review') video.pause();
+  if (view !== 'read' && timer) pauseRead();
+  for (const item of nav) {
+    const active = item.dataset.view === view;
+    el(item.dataset.view).hidden = !active;
+    if (active) item.setAttribute('aria-current', 'page');
+    else item.removeAttribute('aria-current');
+  }
+  el(view).querySelector('h1').focus({preventScroll:true});
+  window.scrollTo(0, 0);
+}
+nav.forEach(item => item.onclick = () => show(item.dataset.view));
+el('forward').onclick = () => show('read');
+el('edit').onclick = () => show('plan');
+el('reviewNext').onclick = () => show('review');
+
+// A pause freezes the elapsed total. Every finished split subtracts the preceding cumulative time.
+let timer = 0, started = 0, held = 0, index = 0, splits = [], state = 'ready';
+const elapsed = () => held + (timer ? performance.now() - started : 0);
+const pad = n => String(n).padStart(2,'0');
+function clock(ms) {
+  const tenths = Math.floor(ms / 100);
+  return pad(Math.floor(tenths / 600)) + ':' + pad(Math.floor(tenths / 10) % 60) + '.' + tenths % 10;
+}
+function tick() { el('clock').textContent = clock(elapsed()); }
+function draw() {
+  const lines = beats(), count = lines.length;
+  const active = state === 'running' || state === 'paused';
+  el('counter').textContent = state === 'done' ? 'Read complete' : count ? 'Beat ' + (index + 1) + ' of ' + count : 'No beats yet';
+  el('line').textContent = state === 'done' ? 'You read ' + count + (count === 1 ? ' beat.' : ' beats.') : lines[index] || 'Add a line to the script.';
+  el('advance').textContent = !active ? 'Start read' : index === count - 1 ? 'Finish read' : 'Next beat';
+  el('advance').disabled = !count || state === 'paused';
+  el('pause').hidden = el('stop').hidden = !active;
+  el('pause').textContent = state === 'paused' ? 'Resume' : 'Pause';
+  el('body').readOnly = active;
+  el('edit').disabled = active;
+  el('results').replaceChildren();
+  if (state === 'done') {
+    splits.forEach((time, i) => {
+      const row = document.createElement('div');
+      row.append('Beat ' + (i+1), clock(time - (splits[i-1] || 0)));
+      el('results').append(row);
+    });
+  }
+  tick();
+}
+function clearRead() {
+  clearInterval(timer);
+  timer = index = held = 0;
+  splits = [];
+  state = 'ready';
+  draw();
+}
+function resumeRead() {
+  state = 'running';
+  started = performance.now();
+  timer = setInterval(tick, 80);
+  draw();
+}
+function pauseRead() {
+  held = elapsed();
+  clearInterval(timer);
+  timer = 0;
+  state = 'paused';
+  draw();
+}
+el('pause').onclick = () => timer ? pauseRead() : resumeRead();
+el('stop').onclick = clearRead;
+el('advance').onclick = () => {
+  if (!timer) {
+    clearRead();
+    resumeRead();
+    return;
+  }
+  splits.push(elapsed());
+  if (++index === beats().length) {
+    held = splits.at(-1);
+    clearInterval(timer);
+    timer = 0;
+    state = 'done';
+  }
+  draw();
+};
+function update() {
+  const letter = selected();
+  el('choice').textContent = 'Only ' + letter + ' goes into the script and saved notes.';
+  el('forward').firstChild.textContent = 'Rehearse ' + letter + ' ';
+  el('picked').textContent = 'Opening ' + letter;
+  el('first').textContent = text(letter) || 'No opening selected yet.';
+  el('last').textContent = text('end') || 'No last line yet.';
+  if (priorScript !== script()) clearRead();
+  priorScript = script();
+  draw();
+}
+for (const field of [...picks, el('A'), el('B'), el('body'), el('end')]) field.oninput = update;
+
+function clearReview() {
+  checks.forEach(input => input.checked = false);
+  el('notes').value = '';
+}
+function detach() {
+  video.pause();
+  video.removeAttribute('src');
+  video.load();
+  URL.revokeObjectURL(mediaURL);
+  mediaURL = '';
+  video.hidden = el('mark').disabled = el('remove').hidden = el('error').hidden = true;
+  el('empty').hidden = false;
+}
+function switchCut() {
+  if (!mediaURL) return true;
+  if ((text('notes') || checks.some(box => box.checked)) &&
+      !confirm('Removing this video clears its notes and checks. Cancel and save notes first if you need them. Continue?')) return false;
+  detach();
+  clearReview();
+  return true;
+}
+el('remove').onclick = switchCut;
+el('videoFile').onchange = event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file || !switchCut()) return;
+  mediaURL = URL.createObjectURL(file);
+  video.src = mediaURL;
+  video.hidden = el('remove').hidden = false;
+  el('empty').hidden = true;
+  el('error').hidden = true;
+};
+video.onloadedmetadata = () => { el('mark').disabled = !mediaURL; };
+video.onerror = () => {
+  if (!mediaURL || !video.error) return;
+  detach();
+  el('error').textContent = 'This browser could not play that file. Try a different video or a compatible MP4.';
+  el('error').hidden = false;
+};
+el('mark').onclick = () => {
+  video.pause();
+  const notes = el('notes');
+  notes.value += (notes.value && !notes.value.endsWith('\n') ? '\n' : '') + '[' + clock(video.currentTime * 1000) + '] ';
+  notes.focus();
+  notes.setSelectionRange(notes.value.length, notes.value.length);
+};
+
+el('save').onclick = () => {
+  const output = ['Creator Studio', '', 'First shot', text('shot'), '',
+    'Spoken script · Opening ' + selected(), script(), '', 'Rehearsal'];
+  if (state === 'done') {
+    output.push('Total ' + clock(held));
+    splits.forEach((time,i) => output.push('Beat ' + (i+1) + '  ' + clock(time - (splits[i-1] || 0))));
+  } else output.push('No completed read.');
+  output.push('', 'Review checks');
+  checks.forEach(box => output.push((box.checked ? '[x] ' : '[ ] ') + box.parentNode.textContent.trim()));
+  output.push('', 'Review notes', el('notes').value, '');
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(new Blob([output.join('\n')], {type:'text/plain;charset=utf-8'}));
+  link.download = 'studio-notes.txt';
+  document.body.append(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+  el('status').textContent = 'Check your downloads for studio-notes.txt. Save again after any edits.';
+};
+el('reset').onclick = () => {
+  if (!confirm('Replace this draft, timings and review? Cancel and save notes first if you need them.')) return;
+  demo = !demo;
+  detach();
+  clearReview();
+  clearRead();
+  for (const id of ['A','B','shot','body','end']) el(id).value = demo ? el(id).defaultValue : '';
+  picks[0].checked = true;
+  el('sample').hidden = el('example').hidden = !demo;
+  el('labelA').textContent = demo ? 'Ask a question' : 'First opening';
+  el('labelB').textContent = demo ? 'Point out a surprise' : 'Alternate opening';
+  el('reset').textContent = demo ? 'New draft' : 'Load example';
+  update();
+  show('plan');
+};
+update();
+</script>
+</body>
+</html>
